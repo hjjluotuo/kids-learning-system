@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星际学堂 - 幼小衔接学习系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0f0f2e 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* 星空背景动画 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #00f5ff, #7b2cbf, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(0, 245, 255, 0.8)); }
+            to { filter: drop-shadow(0 0 40px rgba(123, 44, 191, 0.8)); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-top: 10px;
+            letter-spacing: 3px;
+        }
+
+        /* 用户状态栏 */
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f5ff, #7b2cbf);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #00f5ff;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #8080a0;
+        }
+
+        /* 学科卡片网格 */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .subject-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 245, 255, 0.5);
+            box-shadow: 0 10px 40px rgba(0, 245, 255, 0.2);
+        }
+
+        .subject-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .subject-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .subject-desc {
+            color: #a0a0c0;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .chinese { --color: #ff6b6b; }
+        .math { --color: #4ecdc4; }
+        .english { --color: #ffe66d; }
+
+        .chinese .subject-title { color: #ff6b6b; }
+        .math .subject-title { color: #4ecdc4; }
+        .english .subject-title { color: #ffe66d; }
+
+        .chinese .progress-fill { background: linear-gradient(90deg, #ff6b6b, #ff8e8e); }
+        .math .progress-fill { background: linear-gradient(90deg, #4ecdc4, #6ee7df); }
+        .english .progress-fill { background: linear-gradient(90deg, #ffe66d, #fff099); }
+
+        .modules {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .module-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .module-tag:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 学习模块页面 */
+        .learning-page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .learning-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-type {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #00f5ff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .question-content {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #00f5ff;
+            transform: scale(1.02);
+        }
+
+        .option-btn.correct {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: #4ecdc4;
+        }
+
+        .option-btn.wrong {
+            background: rgba(255, 107, 107, 0.3);
+            border-color: #ff6b6b;
+        }
+
+        /* 成就系统 */
+        .achievements {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .achievements h3 {
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .achievement-list {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .achievement {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            opacity: 0.3;
+            transition: all 0.3s;
+        }
+
+        .achievement.unlocked {
+            opacity: 1;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .logo { font-size: 2rem; }
+            .subjects-grid { grid-template-columns: 1fr; }
+            .question-content { font-size: 1.8rem; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <!-- 首页 -->
+        <div id="home-page">
+            <header>
+                <h1 class="logo">STAR ACADEMY</h1>
+                <p class="subtitle">星际学堂 · 幼小衔接学习系统</p>
+            </header>
+
+            <!-- 用户状态 -->
+            <div class="user-bar">
+                <div class="user-info">
+                    <div class="avatar">👨‍🚀</div>
+                    <div>
+                        <div style="font-weight: bold;">小宇航员</div>
+                        <div style="font-size: 0.85rem; color: #8080a0;">准备发射！</div>
+                    </div>
+                    <span class="level-badge">LV.1 探索者</span>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-xp">0</div>
+                        <div class="stat-label">经验值</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="streak-days">1</div>
+                        <div class="stat-label">连续天数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completed-count">0</div>
+                        <div class="stat-label">完成题目</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学科选择 -->
+            <div class="subjects-grid">
+                <div class="subject-card chinese" onclick="startLearning('chinese')">
+                    <div class="subject-icon">📚</div>
+                    <h2 class="subject-title">语文星球</h2>
+                    <p class="subject-desc">认识汉字、拼音学习、古诗诵读，开启语言之旅</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="modules">
+                        <span class="module-tag">🔤 拼音入门</span>
+                        <span class="module-tag">✏️ 汉字书写</span>
+                        <span class="module-tag">📖 古诗背诵</span>
+                    </div>
+                </div>
+
+                <div class="subject-card math" onclick="startLearning('math')">
+                    <div class="subject-icon">🔢</div>
+                    <h2 class="subject-title">数学空间站</h2>
+                    <p class="subject-desc">数字认知、简单运算、逻辑思维，探索数学奥秘</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="modules">
+                        <span class="module-tag">🔟 数字认知</span>
+                        <span class="module-tag">➕ 加减法</span>
+                        <span class="module-tag">🧩 逻辑推理</span>
+                    </div>
+                </div>
+
+                <div class="subject-card english" onclick="startLearning('english')">
+                    <div class="subject-icon">🌍</div>
+                    <h2 class="subject-title">英语星系</h2>
+                    <p class="subject-desc">字母ABC、日常单词、简单对话，走向世界的第一步</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="modules">
+                        <span class="module-tag">🔠 ABC字母</span>
+                        <span class="module-tag">🎨 颜色单词</span>
+                        <span class="module-tag">🐕 动物词汇</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 成就系统 -->
+            <div class="achievements">
+                <h3>🏆 成就徽章</h3>
+                <div class="achievement-list">
+                    <div class="achievement unlocked" title="初次登录">🚀</div>
+                    <div class="achievement" title="完成10题">⭐</div>
+                    <div class="achievement" title="连续3天">🔥</div>
+                    <div class="achievement" title="语文达人">📚</div>
+                    <div class="achievement" title="数学天才">🔢</div>
+                    <div class="achievement" title="英语之星">🌍</div>
+                    <div class="achievement" title="全科学霸">👑</div>
+                    <div class="achievement" title="百题挑战">💯</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 学习页面 -->
+        <div id="learning-page" class="learning-page">
+            <button class="back-btn" onclick="goHome()">← 返回主页</button>
+            <div class="question-container">
+                <div class="question-type" id="question-type">请选择科目开始学习</div>
+                <div class="question-content" id="question-content">点击上方卡片开始你的学习之旅！</div>
+                <div class="options-grid" id="options-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生成星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
+        // 学习数据
+        const learningData = {
+            chinese: {
+                name: '语文',
+                color: '#ff6b6b',
+                questions: [
+                    { type: '拼音识别', question: 'ā 的发音是什么？', options: ['啊', '哦', '鹅', '衣'], answer: 0 },
+                    { type: '汉字认知', question: '这个字怎么读？ "日"', options: ['yuè', 'rì', 'mù', 'huǒ'], answer: 1 },
+                    { type: '古诗填空', question: '床前明月____', options: ['光', '亮', '白', '照'], answer: 0 },
+                    { type: '反义词', question: '"大" 的反义词是？', options: ['多', '高', '小', '长'], answer: 2 },
+                    { type: '量词使用', question: '一（ ）苹果', options: ['只', '个', '头', '条'], answer: 1 }
+                ]
+            },
+            math: {
+                name: '数学',
+                color: '#4ecdc4',
+                questions: [
+                    { type: '数字认知', question: '5 + 3 = ?', options: ['7', '8', '9', '6'], answer: 1 },
+                    { type: '比较大小', question: '哪个数字最大？', options: ['3', '7', '5', '9'], answer: 3 },
+                    { type: '简单减法', question: '10 - 4 = ?', options: ['5', '6', '7', '4'], answer: 1 },
+                    { type: '数列规律', question: '2, 4, 6, __, 10', options: ['7', '8', '9', '5'], answer: 1 },
+                    { type: '图形计数', question: '三角形有几条边？', options: ['2', '3', '4', '5'], answer: 1 }
+                ]
+            },
+            english: {
+                name: '英语',
+                color: '#ffe66d',
+                questions: [
+                    { type: '字母顺序', question: 'A B C D __', options: ['E', 'F', 'G', 'H'], answer: 0 },
+                    { type: '颜色单词', question: '"红色" 的英文是？', options: ['Blue', 'Green', 'Red', 'Yellow'], answer: 2 },
+                    { type: '动物词汇', question: 'Dog 是什么意思？', options: ['猫', '狗', '鸟', '鱼'], answer: 1 },
+                    { type: '数字英文', question: '"5" 的英文是？', options: ['Three', 'Four', 'Five', 'Six'], answer: 2 },
+                    { type: '日常用语', question: '早上好怎么说？', options: ['Good night', 'Good morning', 'Goodbye', 'Hello'], answer: 1 }
+                ]
+            }
+        };
+
+        // 用户进度
+        let userProgress = {
+            xp: 0,
+            completed: 0,
+            currentSubject: null,
+            currentQuestion: 0
+        };
+
+        // 开始学习
+        function startLearning(subject) {
+            userProgress.currentSubject = subject;
+            userProgress.currentQuestion = 0;
+            
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('learning-page').classList.add('active');
+            
+            showQuestion();
+        }
+
+        // 显示问题
+        function showQuestion() {
+            const subject = learningData[userProgress.currentSubject];
+            const question = subject.questions[userProgress.currentQuestion];
+            
+            document.getElementById('question-type').textContent = subject.name + ' · ' + question.type;
+            document.getElementById('question-type').style.color = subject.color;
+            document.getElementById('question-content').textContent = question.question;
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(index, question.answer);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        // 检查答案
+        function checkAnswer(selected, correct) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons[selected].classList.add(selected === correct ? 'correct' : 'wrong');
+            buttons[correct].classList.add('correct');
+            
+            if (selected === correct) {
+                userProgress.xp += 10;
+                userProgress.completed++;
+                updateStats();
+                
+                setTimeout(() => {
+                    nextQuestion();
+                }, 1500);
+            } else {
+                setTimeout(() => {
+                    buttons[selected].classList.remove('wrong');
+                }, 1000);
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            const subject = learningData[userProgress.currentSubject];
+            userProgress.currentQuestion++;
+            
+            if (userProgress.currentQuestion >= subject.questions.length) {
+                alert(`🎉 恭喜完成${subject.name}学习！获得 ${subject.questions.length * 10} 经验值！`);
+                goHome();
+            } else {
+                showQuestion();
+            }
+        }
+
+        // 返回主页
+        function goHome() {
+            document.getElementById('home-page').style.display = 'block';
+            document.getElementById('learning-page').classList.remove('active');
+            userProgress.currentSubject = null;
+        }
+
+        // 更新统计
+        function updateStats() {
+            document.getElementById('total-xp').textContent = userProgress.xp;
+            document.getElementById('completed-count').textContent = userProgress.completed;
+            
+            // 解锁成就
+            if (userProgress.completed >= 10) {
+                document.querySelectorAll('.achievement')[1].classList.add('unlocked');
+            }
+        }
+    </script>
+</body>
+</html>
